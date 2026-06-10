@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESG Cloud Analytics Prototype</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">BUS5001 Assessment 3 Prototype</p>
+      <h1>ESG Sustainability Support Assistant</h1>
+      <p class="subhead">A local, runnable prototype for conversational ESG incident reporting, LLM-style message triage and NotebookLM feasibility evidence.</p>
+    </div>
+    <div class="status-card">
+      <span class="dot"></span> Prototype status: Ready for demonstration
+    </div>
+  </header>
+
+  <nav class="nav">
+    <a href="#overview">Overview</a>
+    <a href="#cx-design">Dialogflow CX Design</a>
+    <a href="#chatbot">Chatbot</a>
+    <a href="#triage">ESG Triage</a>
+    <a href="#notebooklm">NotebookLM Evaluation</a>
+    <a href="#architecture">Cloud Workflow</a>
+  </nav>
+
+  <main>
+    <section id="overview" class="panel hero-panel">
+      <div>
+        <p class="section-label">Focused ESG use case</p>
+        <h2>Sustainability Incident Reporting Assistant</h2>
+        <p>This prototype supports staff who need to report energy waste, water leaks, waste contamination, blocked accessible entrances and unsafe disposal. It collects structured information, assigns urgency and recommends an escalation pathway.</p>
+        <div class="grid-3">
+          <div class="metric"><strong>5</strong><span>Intents</span></div>
+          <div class="metric"><strong>4</strong><span>Structured parameters</span></div>
+          <div class="metric"><strong>3</strong><span>Escalation teams</span></div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <h3>Demo script summary</h3>
+        <ol>
+          <li>Open the assistant and report a water leak.</li>
+          <li>Collect issue type, location, description and contact consent.</li>
+          <li>Branch to Facilities Emergency when urgency is high.</li>
+          <li>Show ticket JSON and audit log for ESG reporting.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="cx-design" class="panel">
+      <p class="section-label">Dialogflow CX configuration plan</p>
+      <h2>Conversation design, intents, parameters and routes</h2>
+      <div class="flowmap">
+        <div class="flow-node start">Start Page<br><small>Default Welcome Intent</small></div>
+        <div class="arrow">→</div>
+        <div class="flow-node">Issue Capture Page<br><small>intent.report_incident</small></div>
+        <div class="arrow">→</div>
+        <div class="flow-node">Location & Detail Form<br><small>@issue_type, @sys.location, @urgency</small></div>
+        <div class="arrow">→</div>
+        <div class="flow-node decision">Urgency Decision<br><small>HIGH/CRITICAL?</small></div>
+        <div class="arrow">→</div>
+        <div class="flow-node end">Ticket Confirmation<br><small>Escalate or log</small></div>
+      </div>
+      <div class="split">
+        <div>
+          <h3>Intents and training phrases</h3>
+          <table>
+            <thead><tr><th>Intent</th><th>Example training phrases</th></tr></thead>
+            <tbody>
+              <tr><td>report_incident</td><td>“Report a leak”, “There is energy waste”, “Bins are contaminated”</td></tr>
+              <tr><td>ask_policy</td><td>“What is the recycling rule?”, “How should I dispose batteries?”</td></tr>
+              <tr><td>check_status</td><td>“Check my ticket”, “Has facilities responded?”</td></tr>
+              <tr><td>accessibility_barrier</td><td>“Accessible entrance is blocked”, “Lift access problem”</td></tr>
+              <tr><td>fallback_help</td><td>Out-of-scope or unclear user input routed to clarification</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Parameters</h3>
+          <ul class="chips">
+            <li>@issue_type</li><li>@location</li><li>@description</li><li>@urgency</li><li>@contact_consent</li>
+          </ul>
+          <h3>Decision rule</h3>
+          <p class="rule">IF urgency = HIGH or accessibility barrier = TRUE → escalate to Facilities Emergency or Inclusion Team. ELSE create standard ESG ticket.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="chatbot" class="panel">
+      <p class="section-label">Q1 runnable chatbot evidence</p>
+      <h2>Sample completed user journey</h2>
+      <div class="chat-wrap">
+        <div class="chat-box" id="chatBox">
+          <div class="msg bot">Hello, I am the ESG Sustainability Support Assistant. I can help report leaks, energy waste, recycling contamination or accessibility barriers.</div>
+          <div class="msg user">There is a water leak in Building C that has been running all morning.</div>
+          <div class="msg bot">Thanks. I have identified this as a water leak. Which exact location should the facilities team check?</div>
+          <div class="msg user">Building C, Level 2, near the kitchenette.</div>
+          <div class="msg bot">Because the leak has been running all morning, I will mark it HIGH urgency. Do you consent to share your name/contact with Facilities for follow-up?</div>
+          <div class="msg user">Yes, they can contact me.</div>
+          <div class="msg bot success">Ticket ESG-2026-1042 created. Facilities Emergency has been notified. Please avoid the wet area and report any electrical risk to security immediately.</div>
+        </div>
+        <div class="ticket-card">
+          <h3>Generated ticket JSON</h3>
+          <pre id="ticketJson">{
+  "ticket_id": "ESG-2026-1042",
+  "issue_category": "Water / Facilities",
+  "urgency": "HIGH",
+  "location": "Building C, Level 2 kitchenette",
+  "followup_required": "Y",
+  "recommended_team": "Facilities Emergency",
+  "privacy_note": "Contact shared with consent"
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="triage" class="panel">
+      <p class="section-label">Q3 LLM-style triage evidence</p>
+      <h2>Operational message classification and baseline comparison</h2>
+      <div class="split">
+        <div>
+          <label for="messageInput">Message</label>
+          <textarea id="messageInput">The accessible entrance near the main building has been blocked for two days.</textarea>
+          <button id="triageBtn">Run triage</button>
+          <h3>LLM-style JSON output</h3>
+          <pre id="triageJson"></pre>
+        </div>
+        <div>
+          <h3>Rule-based baseline comparison</h3>
+          <table id="baselineTable">
+            <thead><tr><th>Field</th><th>LLM-style</th><th>Rule baseline</th><th>Match?</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="note">The baseline uses keywords only, so it can miss context, time period and accessibility sensitivity.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="notebooklm" class="panel">
+      <p class="section-label">Q4 feasibility evidence</p>
+      <h2>NotebookLM academic workflow evaluation</h2>
+      <div class="feature-grid">
+        <div class="feature"><h3>Source-grounded Q&A</h3><p>Ask questions against uploaded readings and check citations before reusing an answer.</p><strong>Risk:</strong> citation coverage still requires human checking.</div>
+        <div class="feature"><h3>Study guide</h3><p>Convert ESG policy notes into key concepts, questions and exam preparation prompts.</p><strong>Risk:</strong> may simplify complex policy trade-offs.</div>
+        <div class="feature"><h3>Audio overview</h3><p>Generate a listenable overview for revision and accessibility support.</p><strong>Risk:</strong> tone and emphasis may not match the lecturer’s priorities.</div>
+        <div class="feature"><h3>Mind map</h3><p>Map relationships between ESG governance, reporting, operational data and assurance.</p><strong>Risk:</strong> visual groupings may hide weak evidence.</div>
+      </div>
+      <table>
+        <thead><tr><th>Experiment</th><th>Observed usefulness</th><th>Limitation</th><th>Decision</th></tr></thead>
+        <tbody>
+          <tr><td>Summarise ESG policy pack</td><td>Fast briefing draft with citations</td><td>Needs source verification</td><td>Suitable for pilot</td></tr>
+          <tr><td>Generate study guide</td><td>Useful revision questions</td><td>Can omit minority viewpoints</td><td>Suitable with lecturer review</td></tr>
+          <tr><td>Create audio overview</td><td>Helpful for mobile review</td><td>Not a substitute for reading</td><td>Optional support feature</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="architecture" class="panel">
+      <p class="section-label">Cloud enabled workflow</p>
+      <h2>Conceptual Azure workflow for secure ESG triage</h2>
+      <div class="architecture">
+        <div class="arch-node">Email / Portal / Chat</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">Azure API Management</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">Azure Function<br><small>Validation & PII redaction</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">Azure OpenAI / Classifier<br><small>JSON schema output</small></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">Service Desk + Teams Alert</div>
+        <div class="arch-node secondary">Log Analytics / Monitor</div>
+        <div class="arch-node secondary">Key Vault</div>
+        <div class="arch-node secondary">Power BI ESG Dashboard</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Local prototype only. Replace placeholder GitHub and Microsoft Stream links in the report after uploading your own artefacts.</p>
+  </footer>
+  <script src="assets/app.js"></script>
+</body>
+</html>

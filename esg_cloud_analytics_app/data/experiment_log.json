@@ -1,0 +1,44 @@
+[
+  {
+    "message": "There is a water leak in Building C that has been running all morning.",
+    "llm_style_output": {
+      "issue_category": "Water / Facilities",
+      "urgency": "HIGH",
+      "sentiment": "NEUTRAL",
+      "followup_required": "Y",
+      "recommended_team": "Facilities Emergency",
+      "escalation_reason": "Active water issue may create safety or property damage risk",
+      "data_sensitivity_risk": "LOW",
+      "brief_summary": "Water leak in Building C has been running all morning."
+    },
+    "baseline_output": {"issue_category":"Water / Facilities", "urgency":"HIGH", "recommended_team":"Facilities Emergency"}
+  },
+  {
+    "message": "The accessible entrance near the main building has been blocked for two days.",
+    "llm_style_output": {
+      "issue_category": "Accessibility and Inclusion",
+      "urgency": "HIGH",
+      "sentiment": "NEGATIVE",
+      "followup_required": "Y",
+      "recommended_team": "Inclusion and Facilities",
+      "escalation_reason": "Blocked access creates exclusion and safety risk",
+      "data_sensitivity_risk": "MEDIUM",
+      "brief_summary": "Accessible entrance near the main building has been blocked for two days."
+    },
+    "baseline_output": {"issue_category":"General ESG inquiry", "urgency":"LOW", "recommended_team":"ESG Operations"}
+  },
+  {
+    "message": "I want to report that one of our suppliers may not meet our sustainability policy.",
+    "llm_style_output": {
+      "issue_category": "Sustainable Procurement",
+      "urgency": "MEDIUM",
+      "sentiment": "NEUTRAL",
+      "followup_required": "Y",
+      "recommended_team": "Procurement Governance",
+      "escalation_reason": "Potential policy non-compliance requires review",
+      "data_sensitivity_risk": "MEDIUM",
+      "brief_summary": "Supplier may not meet sustainability policy."
+    },
+    "baseline_output": {"issue_category":"Sustainable Procurement", "urgency":"MEDIUM", "recommended_team":"Procurement Governance"}
+  }
+]
